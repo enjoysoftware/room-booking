@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>会議室利用状況</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      font-family: sans-serif;
+      background-color: #f0f0f0;
+    }
+    .container {
+      text-align: center;
+      padding: 40px;
+      border-radius: 10px;
+      background-color: white;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .status-title {
+      font-size: 8rem;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+    .status-busy {
+      color: #d9534f;
+    }
+    .status-available {
+      color: #5cb85c;
+    }
+    .sub-message {
+      font-size: 1.5rem;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="status-container">
+      <h1 id="status-title" class="status-title">読み込み中...</h1>
+      <p id="sub-message" class="sub-message"></p>
+  </div>
+
+  <script>
+    async function updateStatus() {
+      try {
+        const response = await fetch('/api/availability');
+        const currentEvent = await response.json();
+
+        const titleEl = document.getElementById('status-title');
+        const subMessageEl = document.getElementById('sub-message');
+
+        if (currentEvent) {
+          titleEl.textContent = '使用中';
+          titleEl.className = 'status-title status-busy';
+
+          if (currentEvent.allowRoomSharing) {
+            subMessageEl.textContent = '部屋は使用中ですが、ご自由にお入りください。';
+          } else {
+            subMessageEl.textContent = '部屋に立ち入らないでください。';
+          }
+        } else {
+          titleEl.textContent = '空室';
+          titleEl.className = 'status-title status-available';
+          subMessageEl.textContent = 'ご自由にお入りください。';
+        }
+      } catch (error) {
+        console.error('Failed to update status:', error);
+        const titleEl = document.getElementById('status-title');
+        titleEl.textContent = 'エラー';
+        titleEl.className = 'status-title status-busy';
+        document.getElementById('sub-message').textContent = '情報の取得に失敗しました。';
+      }
+    }
+
+    // 初回実行
+    updateStatus();
+
+    // 5秒ごとに実行
+    setInterval(updateStatus, 5000);
+  </script>
+</body>
+</html>
